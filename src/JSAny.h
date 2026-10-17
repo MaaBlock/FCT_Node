@@ -9,7 +9,7 @@
 
 #ifndef JSANY_H
 #define JSANY_H
-namespace FCT {
+namespace FCT::JS {
     class NodeEnvironment;
     /**
      * @brief C++ wrapper for any JavaScript value
@@ -17,25 +17,25 @@ namespace FCT {
      *          from C++ code with automatic type conversion and memory management.
      *          The class manages V8 handles and provides RAII semantics.
      */
-    class JSAny {
+    class Any {
     private:
         v8::Isolate* m_isolate;
         v8::Global<v8::Value> m_value;
         NodeEnvironment* m_env;
     public:
-        JSAny(NodeEnvironment* env, v8::Isolate* isolate, v8::Global<v8::Value> value);
-        JSAny(NodeEnvironment* env, v8::Isolate* isolate, v8::Local<v8::Value> value);
+        Any(NodeEnvironment* env, v8::Isolate* isolate, v8::Global<v8::Value> value);
+        Any(NodeEnvironment* env, v8::Isolate* isolate, v8::Local<v8::Value> value);
 
-        ~JSAny() {
+        ~Any() {
             m_value.Reset();
         }
 
-        JSAny(const JSAny&) = delete;
-        JSAny& operator=(const JSAny&) = delete;
+        Any(const Any&) = delete;
+        Any& operator=(const Any&) = delete;
 
-        JSAny(JSAny&& other) noexcept;
+        Any(Any&& other) noexcept;
 
-        JSAny& operator=(JSAny&& other) noexcept {
+        Any& operator=(Any&& other) noexcept {
             if (this != &other) {
                 m_value.Reset();
                 m_isolate = other.m_isolate;
@@ -167,6 +167,6 @@ namespace FCT {
             return getValue();
         }
     };
-} // FCT
+} // namespace FCT::JS
 
 #endif //JSANY_H

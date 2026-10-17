@@ -4,7 +4,7 @@
 
 #ifndef EXPLICITMICROTASKSSCOPE_H
 #define EXPLICITMICROTASKSSCOPE_H
-namespace FCT {
+namespace FCT::JS {
     class ExplicitMicrotasksScope {
     public:
         explicit ExplicitMicrotasksScope(v8::Isolate* isolate,v8::MicrotaskQueue* queue);
@@ -19,5 +19,5 @@ namespace FCT {
         v8::Isolate* m_isolate;
     };
 
-}
+} // namespace FCT::JS
 #endif //EXPLICITMICROTASKSSCOPE_H

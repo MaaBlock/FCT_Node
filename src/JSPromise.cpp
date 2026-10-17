@@ -4,8 +4,8 @@
 
 #include "headers.h"
 
-namespace FCT {
-    JSPromise::JSPromise(NodeEnvironment* env, v8::Isolate* isolate): m_isolate(isolate), m_env(env), m_isCreator(true)
+namespace FCT::JS {
+    Promise::Promise(NodeEnvironment* env, v8::Isolate* isolate): m_isolate(isolate), m_env(env), m_isCreator(true)
     {
         v8::Locker locker(m_isolate);
         v8::HandleScope handleScope(m_isolate);
@@ -18,7 +18,7 @@ namespace FCT {
         m_promise.Reset(m_isolate, promise);
     }
 
-    JSPromise::JSPromise(NodeEnvironment* env, v8::Isolate* isolate, v8::Local<v8::Promise> promise): m_isolate(isolate), m_env(env), m_isCreator(false)
+    Promise::Promise(NodeEnvironment* env, v8::Isolate* isolate, v8::Local<v8::Promise> promise): m_isolate(isolate), m_env(env), m_isCreator(false)
     {
         m_promise.Reset(m_isolate, promise);
 
@@ -26,7 +26,7 @@ namespace FCT {
             m_env->registerPromise(this);
         }
     }
-    JSPromise::~JSPromise()
+    Promise::~Promise()
     {
         if (m_env)
         {
@@ -40,7 +40,7 @@ namespace FCT {
         }
     }
 
-    JSPromise::JSPromise(JSPromise&& other) noexcept: m_isolate(other.m_isolate), m_env(other.m_env), m_isCreator(other.m_isCreator)
+    Promise::Promise(Promise&& other) noexcept: m_isolate(other.m_isolate), m_env(other.m_env), m_isCreator(other.m_isCreator)
     {
         if (!other.m_resolver.IsEmpty()) {
             m_resolver.Reset(other.m_isolate, other.getLocalResolver());
@@ -51,7 +51,7 @@ namespace FCT {
         other.m_promise.Reset();
     }
 
-    JSPromise& JSPromise::operator=(JSPromise&& other) noexcept
+    Promise& Promise::operator=(Promise&& other) noexcept
     {
         if (this != &other) {
             m_resolver.Reset();
@@ -72,17 +72,17 @@ namespace FCT {
         return *this;
     }
 
-    v8::Local<v8::Promise> JSPromise::getLocalPromise() const
+    v8::Local<v8::Promise> Promise::getLocalPromise() const
     {
         return m_promise.IsEmpty() ? v8::Local<v8::Promise>() : m_promise.Get(m_isolate);
     }
 
-    v8::Local<v8::Promise::Resolver> JSPromise::getLocalResolver() const
+    v8::Local<v8::Promise::Resolver> Promise::getLocalResolver() const
     {
         return m_resolver.IsEmpty() ? v8::Local<v8::Promise::Resolver>() : m_resolver.Get(m_isolate);
     }
 
-    PromiseState JSPromise::getState() const
+    PromiseState Promise::getState() const
     {
         v8::Locker locker(m_isolate);
         v8::HandleScope handleScope(m_isolate);
@@ -101,23 +101,23 @@ namespace FCT {
         }
     }
 
-    bool JSPromise::isSettled() const
+    bool Promise::isSettled() const
     {
         PromiseState state = getState();
         return state == PromiseState::fulfilled || state == PromiseState::rejected;
     }
 
-    bool JSPromise::isFulfilled() const
+    bool Promise::isFulfilled() const
     {
         return getState() == PromiseState::fulfilled;
     }
 
-    bool JSPromise::isRejected() const
+    bool Promise::isRejected() const
     {
         return getState() == PromiseState::rejected;
     }
 
-    std::string JSPromise::getError() const
+    std::string Promise::getError() const
     {
         if (!isRejected()) {
             throw std::runtime_error("Cannot get error: Promise is not rejected");
@@ -133,7 +133,7 @@ namespace FCT {
         return std::string(*utf8Value, utf8Value.length());
     }
 
-    bool JSPromise::wait(int timeoutMs)
+    bool Promise::wait(int timeoutMs)
     {
         auto startTime = std::chrono::steady_clock::now();
 
@@ -152,4 +152,4 @@ namespace FCT {
 
         return true;
     }
-} // FCT
+} // namespace FCT::JS

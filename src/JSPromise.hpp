@@ -4,9 +4,9 @@
 
 #ifndef FCT_NODE_JSPROMISE_HPP
 #define FCT_NODE_JSPROMISE_HPP
-namespace FCT {
+namespace FCT::JS {
 template <typename T>
-    T JSPromise::getResult() const
+    T Promise::getResult() const
 {
     if (!isFulfilled()) {
         throw std::runtime_error("Cannot get result: Promise is not fulfilled");
@@ -23,5 +23,5 @@ template <typename T>
 
     return convertFromJS<T>(*m_env, result);
 }
-}
+} // namespace FCT::JS
 #endif //JSPROMISES_H

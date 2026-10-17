@@ -1,9 +1,9 @@
 #ifndef JSOBJECT_HPP
 #define JSOBJECT_HPP
-namespace FCT
+namespace FCT::JS
 {
     template <typename T>
-    T JSObject::get(const std::string& propertyName) const
+    T Object::get(const std::string& propertyName) const
     {
         v8::Locker locker(m_isolate);
         v8::Isolate::Scope isolate_scope(m_isolate);
@@ -27,7 +27,7 @@ namespace FCT
     }
 
     template <typename T>
-    bool JSObject::set(const std::string& propertyName, const T& value)
+    bool Object::set(const std::string& propertyName, const T& value)
     {
         v8::Locker locker(m_isolate);
         v8::Isolate::Scope isolate_scope(m_isolate);
@@ -43,12 +43,12 @@ namespace FCT
     }
 
     template<>
-    inline v8::Local<v8::Value> convertToJS<JSObject>(NodeEnvironment& isolate, const JSObject& arg) {
+    inline v8::Local<v8::Value> convertToJS<Object>(NodeEnvironment& isolate, const Object& arg) {
         return arg.getLocalObject();
     }
 
     template<typename ReturnType, typename... Args>
-    ReturnType JSObject::call(const std::string& funcName, Args... args) {
+    ReturnType Object::call(const std::string& funcName, Args... args) {
         v8::Isolate* isolate = m_isolate;
         v8::Locker locker(isolate);
         v8::Isolate::Scope isolate_scope(isolate);
@@ -81,5 +81,5 @@ namespace FCT
             return ReturnType();
         }
     }
-}
+} // namespace FCT::JS
 #endif

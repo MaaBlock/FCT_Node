@@ -12,7 +12,7 @@
 #include <functional>
 #include <memory>
 
-namespace FCT {
+namespace FCT::JS {
     class NodeEnvironment;
     /**
       * @brief Enumeration representing the state of a JavaScript Promise
@@ -31,7 +31,7 @@ namespace FCT {
     *          Supports both creating new promises and wrapping existing ones.
     *          Uses std::enable_shared_from_this for safe shared ownership.
     */
-    class JSPromise : public std::enable_shared_from_this<JSPromise> {
+    class Promise : public std::enable_shared_from_this<Promise> {
     private:
         v8::Isolate* m_isolate;
         NodeEnvironment* m_env;
@@ -40,18 +40,18 @@ namespace FCT {
         bool m_isCreator;
 
     public:
-        JSPromise(NodeEnvironment* env, v8::Isolate* isolate);
+        Promise(NodeEnvironment* env, v8::Isolate* isolate);
 
-        JSPromise(NodeEnvironment* env, v8::Isolate* isolate, v8::Local<v8::Promise> promise);
+        Promise(NodeEnvironment* env, v8::Isolate* isolate, v8::Local<v8::Promise> promise);
 
-        ~JSPromise();
+        ~Promise();
 
-        JSPromise(JSPromise&& other) noexcept;
+        Promise(Promise&& other) noexcept;
 
-        JSPromise& operator=(JSPromise&& other) noexcept;
+        Promise& operator=(Promise&& other) noexcept;
 
-        JSPromise(const JSPromise&) = delete;
-        JSPromise& operator=(const JSPromise&) = delete;
+        Promise(const Promise&) = delete;
+        Promise& operator=(const Promise&) = delete;
 
         /**
          * @brief Get local handle to the JavaScript Promise
@@ -133,6 +133,6 @@ namespace FCT {
 
 
 
-} // FCT
+} // namespace FCT::JS
 
 #endif //JSPROMISE_H

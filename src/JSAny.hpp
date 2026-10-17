@@ -6,10 +6,10 @@
 #include "ConvertTo.h"
 #include <stdexcept>
 
-namespace FCT {
+namespace FCT::JS {
     
     template<typename T>
-    T JSAny::as() const {
+    T Any::as() const {
         if (m_value.IsEmpty()) {
             return T{};
         }
@@ -19,21 +19,21 @@ namespace FCT {
     }
     
     template<typename T>
-    T JSAny::to() const {
+    T Any::to() const {
         if (m_value.IsEmpty()) {
-            throw std::runtime_error("Cannot convert empty JSAny to target type");
+            throw std::runtime_error("Cannot convert empty Any to target type");
         }
         v8::Locker locker(m_isolate);
         v8::HandleScope scope(m_isolate);
         return convertFromJS<T>(*m_env, getValue());
     }
     
-    // convertToJS specializations for JSAny
+    // convertToJS specializations for Any
     template<>
-    inline v8::Local<v8::Value> convertToJS<JSAny>(NodeEnvironment& env, const JSAny& arg) {
+    inline v8::Local<v8::Value> convertToJS<Any>(NodeEnvironment& env, const Any& arg) {
         return arg.value();
     }
     
-} // namespace FCT
+} // namespace FCT::JS
 
 #endif // JSANY_HPP

@@ -4,8 +4,8 @@
 
 #include "headers.h"
 
-namespace FCT {
-    JSObject::JSObject(NodeEnvironment* env,v8::Isolate* isolate, v8::Global<v8::Object> object): m_isolate(isolate), m_object(std::move(object))
+namespace FCT::JS {
+    Object::Object(NodeEnvironment* env,v8::Isolate* isolate, v8::Global<v8::Object> object): m_isolate(isolate), m_object(std::move(object))
     {
         if (isolate && m_object.IsEmpty()) {
             v8::HandleScope scope(isolate);
@@ -14,13 +14,13 @@ namespace FCT {
         }
         m_env = env;
     }
-    JSObject::JSObject(NodeEnvironment* env,v8::Isolate* isolate, v8::Local<v8::Object> object): m_isolate(isolate)
+    Object::Object(NodeEnvironment* env,v8::Isolate* isolate, v8::Local<v8::Object> object): m_isolate(isolate)
     {
         m_object.Reset(isolate, object);
         m_env = env;
     }
 
-    JSObject::JSObject(JSObject&& other) noexcept: m_isolate(other.m_isolate), m_env(other.m_env)
+    Object::Object(Object&& other) noexcept: m_isolate(other.m_isolate), m_env(other.m_env)
     {
         if (!other.m_object.IsEmpty()) {
             v8::Locker locker(other.m_isolate);
@@ -32,7 +32,7 @@ namespace FCT {
         other.m_env = nullptr;
     }
 
-    bool JSObject::hasProperty(const std::string& propertyName) const
+    bool Object::hasProperty(const std::string& propertyName) const
     {
         v8::Locker locker(m_isolate);
         v8::Isolate::Scope isolate_scope(m_isolate);
@@ -45,7 +45,7 @@ namespace FCT {
         return obj->Has(context, key).FromMaybe(false);
     }
 
-    std::vector<std::string> JSObject::getPropertyNames() const
+    std::vector<std::string> Object::getPropertyNames() const
     {
         v8::Locker locker(m_isolate);
         v8::Isolate::Scope isolate_scope(m_isolate);
@@ -85,7 +85,7 @@ namespace FCT {
         return result;
     }
 
-    std::vector<std::string> JSObject::getFunctionNames() const
+    std::vector<std::string> Object::getFunctionNames() const
     {
         v8::Locker locker(m_isolate);
         v8::Isolate::Scope isolate_scope(m_isolate);
@@ -135,4 +135,4 @@ namespace FCT {
 
         return result;
     }
-} // FCT
+} // namespace FCT::JS

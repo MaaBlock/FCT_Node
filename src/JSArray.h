@@ -4,37 +4,37 @@
 
 #ifndef JSARRAY_H
 #define JSARRAY_H
-namespace FCT
+namespace FCT::JS
 {
-    class JSArray {
+    class Array {
     private:
         v8::Isolate* m_isolate;
         v8::Global<v8::Array> m_array;
         NodeEnvironment* m_env;
 
     public:
-        JSArray(NodeEnvironment* env, v8::Isolate* isolate, v8::Global<v8::Array> array)
+        Array(NodeEnvironment* env, v8::Isolate* isolate, v8::Global<v8::Array> array)
             : m_env(env), m_isolate(isolate), m_array(std::move(array)) {}
 
-        JSArray(NodeEnvironment* env, v8::Isolate* isolate, v8::Local<v8::Array> array)
+        Array(NodeEnvironment* env, v8::Isolate* isolate, v8::Local<v8::Array> array)
             : m_env(env), m_isolate(isolate) {
             m_array.Reset(isolate, array);
         }
 
-        ~JSArray() {
+        ~Array() {
             m_array.Reset();
         }
 
-        JSArray(const JSArray&) = delete;
-        JSArray& operator=(const JSArray&) = delete;
+        Array(const Array&) = delete;
+        Array& operator=(const Array&) = delete;
 
-        JSArray(JSArray&& other) noexcept
+        Array(Array&& other) noexcept
             : m_env(other.m_env), m_isolate(other.m_isolate) {
             m_array.Reset(other.m_isolate, other.getLocalArray());
             other.m_array.Reset();
         }
 
-        JSArray& operator=(JSArray&& other) noexcept {
+        Array& operator=(Array&& other) noexcept {
             if (this != &other) {
                 m_array.Reset();
                 m_env = other.m_env;
@@ -52,13 +52,13 @@ namespace FCT
             return m_array.Get(m_isolate);
         }
         /**
-          * @brief Convert array to JSObject
-          * @return JSObject wrapper for the array
+          * @brief Convert array to Object
+          * @return Object wrapper for the array
           * @details Arrays in JavaScript are objects, so this provides object interface
           */
-        JSObject toObject() const {
+        Object toObject() const {
             v8::Local<v8::Object> obj = getLocalArray().As<v8::Object>();
-            return JSObject(m_env, m_isolate, v8::Global<v8::Object>(m_isolate, obj));
+            return Object(m_env, m_isolate, v8::Global<v8::Object>(m_isolate, obj));
         }
         /**
           * @brief Get the length of the array
@@ -111,11 +111,11 @@ namespace FCT
 
         class ElementProxy {
         private:
-            const JSArray& m_jsArray;
+            const Array& m_jsArray;
             uint32_t m_index;
 
         public:
-            ElementProxy(const JSArray& jsArray, uint32_t index)
+            ElementProxy(const Array& jsArray, uint32_t index)
                 : m_jsArray(jsArray), m_index(index) {}
 
             template<typename T>
@@ -125,7 +125,7 @@ namespace FCT
 
             template<typename T>
             ElementProxy& operator=(const T& value) {
-                const_cast<JSArray&>(m_jsArray).set(m_index, value);
+                const_cast<Array&>(m_jsArray).set(m_index, value);
                 return *this;
             }
         };
@@ -148,5 +148,5 @@ namespace FCT
         }
     };
 
-}
+} // namespace FCT::JS
 #endif //JSARRAY_H

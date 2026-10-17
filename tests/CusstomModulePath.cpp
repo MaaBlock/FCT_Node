@@ -3,7 +3,7 @@
 #include <io.h>
 #include <FCT_Node.h>
 #include <filesystem>
-using namespace FCT;
+using namespace FCT::JS;
 using namespace std;
 int main()
 {

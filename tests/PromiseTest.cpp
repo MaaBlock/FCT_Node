@@ -6,7 +6,7 @@
 #include <iostream>
 #include <chrono>
 #include <thread>
-using namespace FCT;
+using namespace FCT::JS;
 using namespace std;
 
 int main() {
@@ -35,7 +35,7 @@ function waitOneSecond() {
 
     cout << "调用Promise函数..." << endl;
 
-    auto promise = env.callFunction<JSPromise>("waitOneSecond");
+    auto promise = env.callFunction<Promise>("waitOneSecond");
 
     while (!promise.isSettled()) {
         env.tick();

@@ -13,7 +13,7 @@
 #define CONVERTTO_H
 #include "NodeEnvironment.h"
 #include "FunctionWrapper.h"
-namespace FCT
+namespace FCT::JS
 {
     template<typename T>
     struct lambda_detector {

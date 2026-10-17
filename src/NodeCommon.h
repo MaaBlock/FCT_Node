@@ -13,7 +13,7 @@
 
 #include "./NodeEnvironment.h"
 
-namespace FCT {
+namespace FCT::JS {
     template<typename T>
     class MouduleManager
     {
@@ -120,6 +120,6 @@ namespace FCT {
         }
     };
     //extern MouduleManager<NodeCommon> _nodeCommonManager;
-} // FCT
+} // namespace FCT::JS
 
 #endif //NODECOMMON_H

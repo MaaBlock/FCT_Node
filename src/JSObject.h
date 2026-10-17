@@ -9,7 +9,7 @@
 
 #ifndef JSOBJECT_H
 #define JSOBJECT_H
-namespace FCT {
+namespace FCT::JS {
     class NodeEnvironment;
     /**
      * @brief C++ wrapper for JavaScript Object instances
@@ -17,25 +17,25 @@ namespace FCT {
      *          from C++ code with automatic type conversion and memory management.
      *          The class manages V8 handles and provides RAII semantics.
      */
-    class JSObject {
+    class Object {
     private:
         v8::Isolate* m_isolate;
         v8::Global<v8::Object> m_object;
         NodeEnvironment* m_env;
     public:
-        JSObject(NodeEnvironment* env,v8::Isolate* isolate, v8::Global<v8::Object> object);
-        JSObject(NodeEnvironment* env,v8::Isolate* isolate, v8::Local<v8::Object> object);
+        Object(NodeEnvironment* env,v8::Isolate* isolate, v8::Global<v8::Object> object);
+        Object(NodeEnvironment* env,v8::Isolate* isolate, v8::Local<v8::Object> object);
 
-        ~JSObject() {
+        ~Object() {
             m_object.Reset();
         }
 
-        JSObject(const JSObject&) = delete;
-        JSObject& operator=(const JSObject&) = delete;
+        Object(const Object&) = delete;
+        Object& operator=(const Object&) = delete;
 
-        JSObject(JSObject&& other) noexcept;
+        Object(Object&& other) noexcept;
 
-        JSObject& operator=(JSObject&& other) noexcept {
+        Object& operator=(Object&& other) noexcept {
             if (this != &other) {
                 m_object.Reset();
                 m_isolate = other.m_isolate;
@@ -85,11 +85,11 @@ namespace FCT {
 
         class PropertyProxy {
         private:
-            const JSObject& m_jsObject;
+            const Object& m_jsObject;
             std::string m_propertyName;
 
         public:
-            PropertyProxy(const JSObject& jsObject, const std::string& propertyName)
+            PropertyProxy(const Object& jsObject, const std::string& propertyName)
                 : m_jsObject(jsObject), m_propertyName(propertyName) {}
 
             template<typename T>
@@ -99,7 +99,7 @@ namespace FCT {
 
             template<typename T>
             PropertyProxy& operator=(const T& value) {
-                const_cast<JSObject&>(m_jsObject).set(m_propertyName, value);
+                const_cast<Object&>(m_jsObject).set(m_propertyName, value);
                 return *this;
             }
         };
@@ -141,6 +141,6 @@ namespace FCT {
         template<typename ReturnType = void, typename... Args>
         ReturnType call(const std::string& funcName, Args... args);
     };
-} // FCT
+} // namespace FCT::JS
 
 #endif //JSOBJECT_H

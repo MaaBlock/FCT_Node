@@ -22,7 +22,7 @@
     */
 #ifndef CONVERTFROM_H
 #define CONVERTFROM_H
-namespace FCT
+namespace FCT::JS
 {
     /**
    * @brief Generic template for converting JavaScript values to C++ types
@@ -109,61 +109,61 @@ T convertFromJS(NodeEnvironment& env, v8::Local<v8::Value> jsValue) {
         return std::u8string();
     }
     /**
-       * @brief Convert JavaScript object to JSObject wrapper
+       * @brief Convert JavaScript object to Object wrapper
        * @param env Node environment reference
        * @param jsValue JavaScript object value
-       * @return JSObject wrapper, empty object if not an object
+       * @return Object wrapper, empty object if not an object
     */
     template<>
-    inline JSObject convertFromJS<JSObject>(NodeEnvironment& env, v8::Local<v8::Value> jsValue) {
+    inline Object convertFromJS<Object>(NodeEnvironment& env, v8::Local<v8::Value> jsValue) {
         v8::Isolate* isolate = env.isolate();
         if (jsValue->IsObject()) {
             v8::Local<v8::Object> jsObject = jsValue.As<v8::Object>();
-            return JSObject(&env, isolate, jsObject);
+            return Object(&env, isolate, jsObject);
         }
-        return JSObject(&env, isolate, v8::Object::New(isolate));
+        return Object(&env, isolate, v8::Object::New(isolate));
     }
     /**
-        * @brief Convert JavaScript value to C++ JSAny
+        * @brief Convert JavaScript value to C++ Any
         * @param env Node environment reference
         * @param jsValue JavaScript value of any type
-        * @return C++ JSAny wrapping the JavaScript value
+        * @return C++ Any wrapping the JavaScript value
         */
     template<>
-    inline JSAny convertFromJS<JSAny>(NodeEnvironment& env, v8::Local<v8::Value> jsValue) {
+    inline Any convertFromJS<Any>(NodeEnvironment& env, v8::Local<v8::Value> jsValue) {
         v8::Isolate* isolate = env.isolate();
-        return JSAny(&env, isolate, jsValue);
+        return Any(&env, isolate, jsValue);
     }
     /**
-     * @brief Convert JavaScript Promise to JSPromise wrapper
+     * @brief Convert JavaScript Promise to Promise wrapper
      * @param env Node environment reference
      * @param jsValue JavaScript Promise value
-     * @return JSPromise wrapper
+     * @return Promise wrapper
      * @throws NodeError if value is not a Promise
      */
     template<>
-    inline JSPromise convertFromJS<JSPromise>(NodeEnvironment& env, v8::Local<v8::Value> jsValue) {
+    inline Promise convertFromJS<Promise>(NodeEnvironment& env, v8::Local<v8::Value> jsValue) {
         v8::Isolate* isolate = env.isolate();
 
         if (jsValue->IsPromise()) {
             v8::Local<v8::Promise> jsPromise = jsValue.As<v8::Promise>();
-            return JSPromise(&env, isolate, jsPromise);
+            return Promise(&env, isolate, jsPromise);
         }
         throw NodeError("Expected a Promise");
     }
     /**
-     * @brief Convert JavaScript Array to JSArray wrapper
+     * @brief Convert JavaScript Array to Array wrapper
      * @param env Node environment reference
      * @param jsValue JavaScript Array value
-     * @return JSArray wrapper
+     * @return Array wrapper
      * @throws NodeError if value is not an Array
      */
     template<>
-    inline JSArray convertFromJS<JSArray>(NodeEnvironment& env, v8::Local<v8::Value> jsValue) {
+    inline Array convertFromJS<Array>(NodeEnvironment& env, v8::Local<v8::Value> jsValue) {
         v8::Isolate* isolate = env.isolate();
         if (jsValue->IsArray()) {
             v8::Local<v8::Array> jsArray = jsValue.As<v8::Array>();
-            return JSArray(&env, isolate, jsArray);
+            return Array(&env, isolate, jsArray);
         }
         throw NodeError("Expected a Array");
     }

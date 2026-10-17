@@ -1,6 +1,6 @@
 #ifndef FCT_NODE_NODEENVIRONMENT_HPP
 #define FCT_NODE_NODEENVIRONMENT_HPP
-namespace FCT
+namespace FCT::JS
 {
     template<typename ReturnType, typename... Args>
     ReturnType NodeEnvironment::callFunction(const std::string& funcName, Args&&... args)
@@ -52,7 +52,7 @@ namespace FCT
         return convertFromJS<ReturnType>(*this,result.ToLocalChecked());
     }
     template<typename... Args>
-    JSObject NodeEnvironment::callFunction(const std::string& funcName, Args&&... args)
+    Object NodeEnvironment::callFunction(const std::string& funcName, Args&&... args)
     {
         if (!m_isolate || !m_env) {
             throw NodeError("callFunction " + funcName + " failed: call setup before use");;
@@ -101,7 +101,7 @@ namespace FCT
         v8::Local<v8::Value> resultValue = result.ToLocalChecked();
         if (resultValue->IsObject()) {
             v8::Local<v8::Object> localObj = resultValue.As<v8::Object>();
-            return JSObject(this,m_isolate, localObj);
+            return Object(this,m_isolate, localObj);
         } else {
             std::cout << "return wrapper object" << std::endl;
 
@@ -110,8 +110,8 @@ namespace FCT
                 v8::String::NewFromUtf8(m_isolate, "value").ToLocalChecked(),
                 resultValue).Check();
 
-            return JSObject(this,m_isolate, wrapper);
+            return Object(this,m_isolate, wrapper);
         }
     }
-}
+} // namespace FCT::JS
 #endif

@@ -1,4 +1,4 @@
-﻿/**
+/**
 * @file NodeEnvironment.h
  * @brief Node.js environment management and JavaScript execution interface
  * @details This file provides the main NodeEnvironment class for managing Node.js runtime,
@@ -12,8 +12,8 @@
 #include "FunctionWrapper.h"
 
 #include "JSObject.h"
-namespace FCT {
-    class JSPromise;
+namespace FCT::JS {
+    class Promise;
     /*todo:
  *  1. 完成CodeFrom
  *
@@ -69,7 +69,7 @@ namespace FCT {
         std::unique_ptr<node::ArrayBufferAllocator> m_arrayBufferAllocator;
         uv_thread_t m_pollThreadId;
         node::IsolateData* m_isolateData;
-        std::vector<JSPromise*> m_promises;
+        std::vector<Promise*> m_promises;
         FunctionManager* m_functionManager;
     protected:
         void weakMainThread();
@@ -119,10 +119,10 @@ namespace FCT {
         */
         void tick();
 
-        void registerPromise(JSPromise* promise) {
+        void registerPromise(Promise* promise) {
             m_promises.push_back(promise);
         }
-        void unregisterPromise(JSPromise* promise) {
+        void unregisterPromise(Promise* promise) {
             m_promises.erase(
                 std::remove(m_promises.begin(), m_promises.end(), promise),
                 m_promises.end()
@@ -182,14 +182,14 @@ namespace FCT {
         template<typename ReturnType, typename... Args>
         ReturnType callFunction(const std::string& funcName, Args&&... args);
         /**
-        * @brief Call JavaScript function returning JSObject
+        * @brief Call JavaScript function returning Object
         * @tparam Args Types of function arguments
         * @param funcName Function name to call
         * @param args Function arguments
-        * @return JSObject wrapping the return value
+        * @return Object wrapping the return value
         */
         template<typename... Args>
-        JSObject callFunction(const std::string& funcName, Args&&... args);
+        Object callFunction(const std::string& funcName, Args&&... args);
         /**
          * @brief Get V8 isolate instance
          * @return Pointer to V8 isolate
@@ -205,7 +205,7 @@ namespace FCT {
         }
         /**
          * @brief Get global JavaScript object
-         * @return JSObject wrapping the global object
+         * @return Object wrapping the global object
          * @example
          * @code
          * env.global()["cppAdd"] = [](int a, int b) {
@@ -214,12 +214,12 @@ namespace FCT {
          * @endcode
          */
 
-        JSObject global();
+        Object global();
 
-        JSObject createJSObject();
+        Object createJSObject();
 
         uv_loop_t* loop() const { return m_loop; }
     };
-} // FCT
+} // namespace FCT::JS
 //todo:封装一个 jobeject，然后支持  obj[property] 来访问字段
 #endif //NODEENVIRONMENT_H

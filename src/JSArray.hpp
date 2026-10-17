@@ -4,9 +4,9 @@
 
 #ifndef FCT_NODE_JSARRAY_HPP
 #define FCT_NODE_JSARRAY_HPP
-namespace FCT {
+namespace FCT::JS {
     template <typename T>
-    T JSArray::get(uint32_t index) const
+    T Array::get(uint32_t index) const
     {
         v8::Locker locker(m_isolate);
         v8::Isolate::Scope isolateScope(m_isolate);
@@ -23,6 +23,6 @@ namespace FCT {
         v8::Local<v8::Value> value = maybeValue.ToLocalChecked();
         return convertFromJS<T>(*m_env, value);
     }
-}
+} // namespace FCT::JS
 
 #endif //JSARRAY__H

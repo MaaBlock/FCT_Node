@@ -8,7 +8,7 @@
 #include <poll.h>
 #endif
 
-namespace FCT {
+namespace FCT::JS {
     int GetOptimalNodeThreadPoolSize(){
         unsigned int hardware_concurrency = std::thread::hardware_concurrency();
 
@@ -252,7 +252,7 @@ globalThis.require = publicRequire;
 
     void NodeEnvironment::cleanup()
     {
-        for (JSPromise* promise : m_promises)
+        for (Promise* promise : m_promises)
         {
             if (promise) {
                 promise->invalidate();
@@ -463,7 +463,7 @@ globalThis.require = publicRequire;
         }
     }
 
-    JSObject NodeEnvironment::global()
+    Object NodeEnvironment::global()
     {
         v8::Locker locker(m_isolate);
         v8::Isolate::Scope isolate_scope(m_isolate);
@@ -472,10 +472,10 @@ globalThis.require = publicRequire;
         v8::Context::Scope context_scope(context);
 
         v8::Local<v8::Object> globalObj = context->Global();
-        return JSObject(this,m_isolate, globalObj);
+        return Object(this,m_isolate, globalObj);
     }
 
-    JSObject NodeEnvironment::createJSObject()
+    Object NodeEnvironment::createJSObject()
     {
         v8::Locker locker(m_isolate);
         v8::Isolate::Scope isolate_scope(m_isolate);
@@ -484,7 +484,7 @@ globalThis.require = publicRequire;
         v8::Context::Scope context_scope(context);
 
         v8::Local<v8::Object> newV8Object = v8::Object::New(m_isolate);
-        return JSObject(this, m_isolate, newV8Object);
+        return Object(this, m_isolate, newV8Object);
     }
 
     void NodeEnvironment::callFunction(const std::string& funcName, const std::vector<v8::Local<v8::Value>>& args)
@@ -556,4 +556,4 @@ globalThis.require = publicRequire;
             ticker->cb();
         }
     }
-} // FCT
+} // namespace FCT::JS

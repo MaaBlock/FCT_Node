@@ -1,7 +1,7 @@
 
 #include "headers.h"
 
-namespace FCT {
+namespace FCT::JS {
 
 // FunctionManager 实现 - 现在是非静态的
 int64_t FunctionManager::registerFunction(std::unique_ptr<FunctionWrapperBase> wrapper) {
@@ -60,4 +60,4 @@ void GlobalFunctionCallback(const v8::FunctionCallbackInfo<v8::Value>& args) {
     wrapper->call(args);
 }
 
-} // namespace FCT
+} // namespace FCT::JS

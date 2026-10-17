@@ -3,7 +3,7 @@
 //
 #include "./headers.h"
 
-namespace FCT {
+namespace FCT::JS {
 
     ExplicitMicrotasksScope::ExplicitMicrotasksScope(v8::Isolate* isolate, v8::MicrotaskQueue* queue)
     : m_microtaskQueue(queue),m_isolate(isolate),m_originalPolicy(isolate->GetMicrotasksPolicy())
@@ -15,4 +15,4 @@ namespace FCT {
 
         m_isolate->SetMicrotasksPolicy(m_originalPolicy);
     }
-}
+} // namespace FCT::JS

@@ -4,8 +4,8 @@
 
 #include "headers.h"
 
-namespace FCT {
-    JSAny::JSAny(NodeEnvironment* env, v8::Isolate* isolate, v8::Global<v8::Value> value): m_isolate(isolate), m_value(std::move(value))
+namespace FCT::JS {
+    Any::Any(NodeEnvironment* env, v8::Isolate* isolate, v8::Global<v8::Value> value): m_isolate(isolate), m_value(std::move(value))
     {
         if (isolate && m_value.IsEmpty()) {
             v8::Locker locker(isolate);
@@ -16,14 +16,14 @@ namespace FCT {
         m_env = env;
     }
     
-    JSAny::JSAny(NodeEnvironment* env, v8::Isolate* isolate, v8::Local<v8::Value> value): m_isolate(isolate)
+    Any::Any(NodeEnvironment* env, v8::Isolate* isolate, v8::Local<v8::Value> value): m_isolate(isolate)
     {
         v8::Locker locker(isolate);
         m_value.Reset(isolate, value);
         m_env = env;
     }
 
-    JSAny::JSAny(JSAny&& other) noexcept: m_isolate(other.m_isolate), m_env(other.m_env)
+    Any::Any(Any&& other) noexcept: m_isolate(other.m_isolate), m_env(other.m_env)
     {
         if (!other.m_value.IsEmpty()) {
             v8::Locker locker(other.m_isolate);
@@ -34,4 +34,4 @@ namespace FCT {
         }
         other.m_env = nullptr;
     }
-} // FCT
+} // namespace FCT::JS

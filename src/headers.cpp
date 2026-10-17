@@ -3,6 +3,6 @@
 //
 #include "./headers.h"
 
-namespace FCT
+namespace FCT::JS
 {
 }

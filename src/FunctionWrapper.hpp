@@ -1,6 +1,6 @@
 #ifndef FCT_NODE_FUNCTIONWRAPPER_HPP
 #define FCT_NODE_FUNCTIONWRAPPER_HPP
-namespace FCT {
+namespace FCT::JS {
     template <typename ReturnType, typename ... Args>
     void FunctionWrapper<ReturnType, Args...>::call(const v8::FunctionCallbackInfo<v8::Value>& args)
     {
@@ -36,5 +36,5 @@ namespace FCT {
                 v8::String::NewFromUtf8(isolate, e.what()).ToLocalChecked()));
         }
     }
-}
+} // namespace FCT::JS
 #endif

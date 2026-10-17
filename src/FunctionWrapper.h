@@ -1,4 +1,4 @@
-﻿#ifndef FCT_NODE_FUNCTIONWRAPPER_H
+#ifndef FCT_NODE_FUNCTIONWRAPPER_H
 #define FCT_NODE_FUNCTIONWRAPPER_H
 
 #include <v8.h>
@@ -8,7 +8,7 @@
 #include <mutex>
 #include <node_api.h>
 
-namespace FCT
+namespace FCT::JS
 {
     class FunctionWrapperBase {
     public:
@@ -56,6 +56,6 @@ namespace FCT
 
 
     void GlobalFunctionCallback(const v8::FunctionCallbackInfo<v8::Value>& args);
-} // namespace FCT
+} // namespace FCT::JS
 
 #endif // FCT_NODE_FUNCTIONWRAPPER_H
