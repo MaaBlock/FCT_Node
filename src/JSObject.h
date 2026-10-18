@@ -23,6 +23,7 @@ namespace FCT::JS {
         v8::Global<v8::Object> m_object;
         NodeEnvironment* m_env;
     public:
+        Object() : m_isolate(nullptr), m_env(nullptr) {}
         Object(NodeEnvironment* env,v8::Isolate* isolate, v8::Global<v8::Object> object);
         Object(NodeEnvironment* env,v8::Isolate* isolate, v8::Local<v8::Object> object);
 

@@ -143,6 +143,11 @@ namespace FCT::JS
     }
 
     template<>
+    inline v8::Local<v8::Value> convertToJS<Object>(NodeEnvironment& env, const Object& arg) {
+        return arg.getLocalObject();
+    }
+
+    template<>
     inline v8::Local<v8::Value> convertToJS<std::vector<std::string>>(NodeEnvironment& env, const std::vector<std::string>& arg) {
         v8::Local<v8::Array> array = v8::Array::New(env.isolate(), static_cast<int>(arg.size()));
         for (size_t i = 0; i < arg.size(); ++i) {

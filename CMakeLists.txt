@@ -7,7 +7,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_subdirectory(node)
+include("config/configure_node.cmake")
 
 file(GLOB FCT_NODE_HEADERS
         "src/*.h"
@@ -224,5 +224,7 @@ function(target_link_fct_node_libraries target_name)
     message(STATUS "Configured FCT_Node for target: ${target_name}")
 endfunction()
 
-add_subdirectory(tests)
+if(NOT ANDROID)
+    add_subdirectory(tests)
+endif()
 
