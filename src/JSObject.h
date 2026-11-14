@@ -41,12 +41,10 @@ namespace FCT::JS {
                 m_object.Reset();
                 m_isolate = other.m_isolate;
                 m_env = other.m_env;
-                m_object.Reset(other.m_isolate, other.getLocalObject());
-                other.m_object.Reset();
+                m_object = std::move(other.m_object);
                 other.m_env = nullptr;
-                std::cout << "right moved" << std::endl;
+                other.m_isolate = nullptr;
             }
-            std::cout << "return this"<< std::endl;
             return *this;
         }
         /**
@@ -63,6 +61,10 @@ namespace FCT::JS {
         bool isNull() const
         {
             return m_object.IsEmpty();
+        }
+        bool isValid() const
+        {
+            return !isNull();
         }
         /**
           * @brief Get property value with type conversion

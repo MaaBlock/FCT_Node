@@ -66,6 +66,7 @@ namespace FCT::JS
         std::vector<v8::Local<v8::Value>> argv = { convertToJS(*m_env, args)... };
 
         v8::MaybeLocal<v8::Value> maybeResult = func->Call(context, obj, argv.size(), argv.data());
+        m_env->wakeupPollThread();
 
         if constexpr (std::is_void_v<ReturnType>) {
             return;

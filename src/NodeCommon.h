@@ -106,9 +106,15 @@ namespace FCT::JS {
         */
         static void Term()
         {
+            std::cout << "[NodeCommon::Term] Step 1: V8::Dispose()\n" << std::flush;
             v8::V8::Dispose();
+            std::cout << "[NodeCommon::Term] Step 2: V8::DisposePlatform()\n" << std::flush;
             v8::V8::DisposePlatform();
+            std::cout << "[NodeCommon::Term] Step 3: g_platform.reset()\n" << std::flush;
+            g_platform.reset();
+            std::cout << "[NodeCommon::Term] Step 4: TearDownOncePerProcess()\n" << std::flush;
             node::TearDownOncePerProcess();
+            std::cout << "[NodeCommon::Term] Step 5: Term done\n" << std::flush;
         }
         /**
          * @brief Instance initialization method (currently unused)

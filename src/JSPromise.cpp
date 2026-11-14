@@ -40,34 +40,42 @@ namespace FCT::JS {
         }
     }
 
-    Promise::Promise(Promise&& other) noexcept: m_isolate(other.m_isolate), m_env(other.m_env), m_isCreator(other.m_isCreator)
+    Promise::Promise(Promise&& other) noexcept
+        : m_isolate(other.m_isolate),
+          m_env(other.m_env),
+          m_promise(std::move(other.m_promise)),
+          m_resolver(std::move(other.m_resolver)),
+          m_isCreator(other.m_isCreator)
     {
-        if (!other.m_resolver.IsEmpty()) {
-            m_resolver.Reset(other.m_isolate, other.getLocalResolver());
-            other.m_resolver.Reset();
+        if (m_env) {
+            m_env->unregisterPromise(&other);
+            m_env->registerPromise(this);
         }
-
-        m_promise.Reset(other.m_isolate, other.getLocalPromise());
-        other.m_promise.Reset();
+        other.m_env = nullptr;
+        other.m_isolate = nullptr;
     }
 
     Promise& Promise::operator=(Promise&& other) noexcept
     {
         if (this != &other) {
+            if (m_env) {
+                m_env->unregisterPromise(this);
+            }
             m_resolver.Reset();
             m_promise.Reset();
 
             m_isolate = other.m_isolate;
             m_env = other.m_env;
             m_isCreator = other.m_isCreator;
+            m_resolver = std::move(other.m_resolver);
+            m_promise = std::move(other.m_promise);
 
-            if (!other.m_resolver.IsEmpty()) {
-                m_resolver.Reset(other.m_isolate, other.getLocalResolver());
-                other.m_resolver.Reset();
+            if (m_env) {
+                m_env->unregisterPromise(&other);
+                m_env->registerPromise(this);
             }
-
-            m_promise.Reset(other.m_isolate, other.getLocalPromise());
-            other.m_promise.Reset();
+            other.m_env = nullptr;
+            other.m_isolate = nullptr;
         }
         return *this;
     }

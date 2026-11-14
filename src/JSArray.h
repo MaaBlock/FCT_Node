@@ -30,9 +30,9 @@ namespace FCT::JS
         Array& operator=(const Array&) = delete;
 
         Array(Array&& other) noexcept
-            : m_env(other.m_env), m_isolate(other.m_isolate) {
-            m_array.Reset(other.m_isolate, other.getLocalArray());
-            other.m_array.Reset();
+            : m_isolate(other.m_isolate), m_array(std::move(other.m_array)), m_env(other.m_env) {
+            other.m_env = nullptr;
+            other.m_isolate = nullptr;
         }
 
         Array& operator=(Array&& other) noexcept {
@@ -40,8 +40,9 @@ namespace FCT::JS
                 m_array.Reset();
                 m_env = other.m_env;
                 m_isolate = other.m_isolate;
-                m_array.Reset(other.m_isolate, other.getLocalArray());
-                other.m_array.Reset();
+                m_array = std::move(other.m_array);
+                other.m_env = nullptr;
+                other.m_isolate = nullptr;
             }
             return *this;
         }
@@ -58,6 +59,9 @@ namespace FCT::JS
           * @details Arrays in JavaScript are objects, so this provides object interface
           */
         Object toObject() const {
+            v8::Locker locker(m_isolate);
+            v8::Isolate::Scope isolate_scope(m_isolate);
+            v8::HandleScope handleScope(m_isolate);
             v8::Local<v8::Object> obj = getLocalArray().As<v8::Object>();
             return Object(m_env, m_isolate, v8::Global<v8::Object>(m_isolate, obj));
         }
@@ -67,6 +71,7 @@ namespace FCT::JS
           */
         uint32_t length() const {
             v8::Locker locker(m_isolate);
+            v8::Isolate::Scope isolate_scope(m_isolate);
             v8::HandleScope handleScope(m_isolate);
             return getLocalArray()->Length();
         }
@@ -90,6 +95,7 @@ namespace FCT::JS
         template<typename T>
         bool set(uint32_t index, const T& value) {
             v8::Locker locker(m_isolate);
+            v8::Isolate::Scope isolate_scope(m_isolate);
             v8::HandleScope handleScope(m_isolate);
             v8::Local<v8::Context> context = m_isolate->GetCurrentContext();
             v8::Local<v8::Array> arr = getLocalArray();

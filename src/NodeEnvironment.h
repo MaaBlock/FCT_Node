@@ -60,10 +60,15 @@ namespace FCT::JS {
         std::atomic<bool> m_eventLoopRunning{false};
         moodycamel::ConcurrentQueue<NodeEnvTicker*> m_tickerQueue;
         std::thread m_pollThread;
-        bool m_pollThreadRunning = false;
-        std::atomic<bool> m_embedSem = false;
-        uv_sem_t m_uvEmbedSem;
+        std::atomic<bool> m_pollThreadRunning{false};
+        std::atomic<bool> m_embedSem{false};
+        bool m_embedThreadPrepared = false;
+        uv_sem_t m_uvEmbedSem{};
+        uv_async_t m_dummyUvHandle{};
         uv_loop_t* m_loop = nullptr;
+#ifndef _WIN32
+        int m_epollFd = -1;
+#endif
 
         v8::Global<v8::Context> m_context;
         std::unique_ptr<node::ArrayBufferAllocator> m_arrayBufferAllocator;
@@ -103,6 +108,7 @@ namespace FCT::JS {
          * @param jsCode JavaScript code string to execute
          */
         void excuteScript(const std::string& jsCode);
+        void executeScript(const std::string& jsCode) { excuteScript(jsCode); }
         /**
          * @brief Setup and initialize the Node.js environment
          * @return true if setup successful, false otherwise
@@ -219,6 +225,13 @@ namespace FCT::JS {
         Object createJSObject();
 
         uv_loop_t* loop() const { return m_loop; }
+
+        void wakeupPollThread()
+        {
+            if (m_embedThreadPrepared && m_pollThreadRunning.load(std::memory_order_acquire)) {
+                uv_async_send(&m_dummyUvHandle);
+            }
+        }
     };
 } // namespace FCT::JS
 //todo:封装一个 jobeject，然后支持  obj[property] 来访问字段

@@ -48,6 +48,7 @@ namespace FCT::JS
         }
 
         //m_exitCode = node::SpinEventLoop(m_env).FromMaybe(1);
+        wakeupPollThread();
 
         return convertFromJS<ReturnType>(*this,result.ToLocalChecked());
     }

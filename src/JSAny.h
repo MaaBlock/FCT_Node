@@ -40,9 +40,9 @@ namespace FCT::JS {
                 m_value.Reset();
                 m_isolate = other.m_isolate;
                 m_env = other.m_env;
-                m_value.Reset(other.m_isolate, other.getValue());
-                other.m_value.Reset();
+                m_value = std::move(other.m_value);
                 other.m_env = nullptr;
+                other.m_isolate = nullptr;
             }
             return *this;
         }

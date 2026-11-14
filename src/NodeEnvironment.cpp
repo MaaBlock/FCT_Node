@@ -5,7 +5,9 @@
 #include "./headers.h"
 #ifdef _WIN32
 #else
-#include <poll.h>
+#include <cerrno>
+#include <sys/epoll.h>
+#include <unistd.h>
 #endif
 
 namespace FCT::JS {
@@ -50,6 +52,16 @@ namespace FCT::JS {
             return;
         }
         m_loop = loop;
+#ifndef _WIN32
+        m_epollFd = epoll_create(1);
+        if (m_epollFd >= 0) {
+            int backend_fd = uv_backend_fd(m_loop);
+            struct epoll_event ev = {0};
+            ev.events = EPOLLIN;
+            ev.data.fd = backend_fd;
+            epoll_ctl(m_epollFd, EPOLL_CTL_ADD, backend_fd, &ev);
+        }
+#endif
 
         m_arrayBufferAllocator = node::ArrayBufferAllocator::Create();
 
@@ -74,7 +86,6 @@ namespace FCT::JS {
             v8::HandleScope handle_scope(m_isolate);
             v8::Context::Scope context_scope(this->context());
             this->runEventLoopOnce();
-            m_embedSem = true;
             delete ticker;
         };
         m_tickerQueue.enqueue(ticker);
@@ -82,6 +93,11 @@ namespace FCT::JS {
 
     void NodeEnvironment::beginPollThread()
     {
+        if (!m_embedThreadPrepared) {
+            uv_async_init(m_loop, &m_dummyUvHandle, nullptr);
+            uv_sem_init(&m_uvEmbedSem, 0);
+            m_embedThreadPrepared = true;
+        }
         m_embedSem = false;
         m_pollThreadRunning = true;
         uv_thread_create(&m_pollThreadId, [](void* arg)
@@ -89,13 +105,13 @@ namespace FCT::JS {
             auto* pThis = static_cast<NodeEnvironment*>(arg);
             while (pThis->m_pollThreadRunning)
             {
-                while (!pThis->m_embedSem && pThis->m_pollThreadRunning)
-                {
-                    std::this_thread::sleep_for(
-                        std::chrono::milliseconds(1));
-                }
+                uv_sem_wait(&pThis->m_uvEmbedSem);
+                if (!pThis->m_pollThreadRunning)
+                    break;
                 pThis->m_embedSem = false;
                 pThis->pollEvents();
+                if (!pThis->m_pollThreadRunning)
+                    break;
                 pThis->weakMainThread();
             }
         }, this);
@@ -173,7 +189,11 @@ globalThis.require = publicRequire;
             int r = uv_run(m_loop,UV_RUN_NOWAIT );
            NodeCommon::GetPlatform()->DrainTasks(m_isolate);
 
-            m_embedSem = true;
+            if (!m_embedSem.exchange(true)) {
+                if (m_embedThreadPrepared) {
+                    uv_sem_post(&m_uvEmbedSem);
+                }
+            }
         }
     }
 
@@ -248,6 +268,7 @@ globalThis.require = publicRequire;
         }
 
         m_isolate->PerformMicrotaskCheckpoint();
+        wakeupPollThread();
     }
 
     void NodeEnvironment::cleanup()
@@ -262,9 +283,18 @@ globalThis.require = publicRequire;
 
         if (m_pollThreadRunning) {
             m_pollThreadRunning = false;
+            if (m_embedThreadPrepared) {
+                uv_sem_post(&m_uvEmbedSem);
+                uv_async_send(&m_dummyUvHandle);
+            }
             if (m_pollThreadId) {
                 uv_thread_join(&m_pollThreadId);
             }
+        }
+
+        NodeEnvTicker* pendingTicker = nullptr;
+        while (m_tickerQueue.try_dequeue(pendingTicker)) {
+            delete pendingTicker;
         }
 
         if (m_env) {
@@ -276,25 +306,56 @@ globalThis.require = publicRequire;
             m_env = nullptr;
         }
 
-        if (m_isolateData) {
-            node::FreeIsolateData(m_isolateData);
-            m_isolateData = nullptr;
-        }
-
         if (!m_context.IsEmpty()) {
             m_context.Reset();
         }
 
+        if (m_isolateData) {
+            v8::Locker locker(m_isolate);
+            v8::Isolate::Scope isolate_scope(m_isolate);
+            node::FreeIsolateData(m_isolateData);
+            m_isolateData = nullptr;
+        }
+
         if (m_isolate) {
-            m_isolate->Dispose();
+            auto platform = NodeCommon::GetPlatform().get();
+            if (platform) {
+                platform->DisposeIsolate(m_isolate);
+            } else {
+                m_isolate->Dispose();
+            }
             m_isolate = nullptr;
         }
 
+        if (m_embedThreadPrepared) {
+            uv_sem_destroy(&m_uvEmbedSem);
+            m_embedThreadPrepared = false;
+        }
+
         if (m_loop) {
+            uv_stop(m_loop);
+            auto ensureClosing = [](uv_handle_t* handle, void*) {
+                if (!uv_is_closing(handle)) {
+                    uv_close(handle, nullptr);
+                }
+            };
+            uv_walk(m_loop, ensureClosing, nullptr);
+            for (;;) {
+                if (uv_run(m_loop, UV_RUN_DEFAULT) == 0) {
+                    break;
+                }
+            }
             uv_loop_close(m_loop);
             delete m_loop;
             m_loop = nullptr;
         }
+
+#ifndef _WIN32
+        if (m_epollFd >= 0) {
+            close(m_epollFd);
+            m_epollFd = -1;
+        }
+#endif
     }
 
     bool NodeEnvironment::setup()
@@ -429,25 +490,13 @@ globalThis.require = publicRequire;
 #else
 
         int timeout = uv_backend_timeout(m_loop);
-        int backend_fd = uv_backend_fd(m_loop);
 
-        struct pollfd pfd;
-        pfd.fd = backend_fd;
-        pfd.events = POLLIN;
-        pfd.revents = 0;
-
-        // Wait for events on the libuv file descriptor.
-        int ret = poll(&pfd, 1, timeout);
-
-        // If poll() returns a value greater than 0, it means there are events
-        // to be processed. A return value of 0 indicates a timeout, and a
-        // negative value indicates an error.
-        if (ret != 0) {
-            // Run the libuv event loop in UV_RUN_NOWAIT mode. This will process
-            // all pending events and callbacks without blocking for new I/O,
-            // as we've already waited with poll().
-            uv_run(m_loop, UV_RUN_NOWAIT);
-        }
+        // Wait for new libuv events.
+        int r;
+        do {
+            struct epoll_event ev;
+            r = epoll_wait(m_epollFd, &ev, 1, timeout);
+        } while (r == -1 && errno == EINTR);
 #endif
     }
     void NodeEnvironment::blockRunLoop()

@@ -42,9 +42,9 @@ namespace FCT::JS {
     auto FunctionWrapper<ReturnType, Args...>::callWithArgs(const v8::FunctionCallbackInfo<v8::Value>& args,
                                                            std::index_sequence<I...>) {
         if constexpr (std::is_void_v<ReturnType>) {
-            m_function(convertFromJS<Args>(m_env, args[I])...);
+            m_function(convertFromJS<std::decay_t<Args>>(m_env, args[I])...);
         } else {
-            return m_function(convertFromJS<Args>(m_env, args[I])...);
+            return m_function(convertFromJS<std::decay_t<Args>>(m_env, args[I])...);
         }
     }
 } // namespace FCT::JS

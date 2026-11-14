@@ -23,15 +23,10 @@ namespace FCT::JS {
         m_env = env;
     }
 
-    Any::Any(Any&& other) noexcept: m_isolate(other.m_isolate), m_env(other.m_env)
+    Any::Any(Any&& other) noexcept
+        : m_isolate(other.m_isolate), m_value(std::move(other.m_value)), m_env(other.m_env)
     {
-        if (!other.m_value.IsEmpty()) {
-            v8::Locker locker(other.m_isolate);
-            v8::HandleScope handleScope(other.m_isolate);
-            v8::Local<v8::Value> localValue = other.m_value.Get(other.m_isolate);
-            m_value.Reset(other.m_isolate, localValue);
-            other.m_value.Reset();
-        }
         other.m_env = nullptr;
+        other.m_isolate = nullptr;
     }
 } // namespace FCT::JS
